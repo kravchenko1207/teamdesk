@@ -1,4 +1,4 @@
-package com.example.teamdesk.ticket;
+package com.example.teamdesk.ticket.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

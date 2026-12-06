@@ -51,4 +51,8 @@ public class Ticket {
     public TicketStatus getStatus() {
         return status;
     }
+
+    public void setStatus(TicketStatus status) {
+        this.status = status;
+    }
 }
