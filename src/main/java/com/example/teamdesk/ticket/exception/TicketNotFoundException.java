@@ -1,4 +1,4 @@
-package com.example.teamdesk.ticket;
+package com.example.teamdesk.ticket.exception;
 
 public class TicketNotFoundException extends RuntimeException {
 

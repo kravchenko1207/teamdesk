@@ -33,3 +33,43 @@ GET http://localhost:8080/api/tickets/1
 
 ### Get a missing ticket
 GET http://localhost:8080/api/tickets/999999
+
+### Set the same ticket status
+PATCH http://localhost:8080/api/tickets/1/status
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+### Reject an invalid status transition
+PATCH http://localhost:8080/api/tickets/2/status
+Content-Type: application/json
+
+{
+  "status": "CLOSED"
+}
+
+### Reject status update for a missing ticket
+PATCH http://localhost:8080/api/tickets/99999999/status
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+### Reject a null ticket status
+PATCH http://localhost:8080/api/tickets/1/status
+Content-Type: application/json
+
+{
+  "status": null
+}
+
+### Reject an unknown ticket status
+PATCH http://localhost:8080/api/tickets/1/status
+Content-Type: application/json
+
+{
+  "status": "UNKNOWN"
+}
