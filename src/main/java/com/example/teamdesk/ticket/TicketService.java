@@ -5,6 +5,7 @@ import com.example.teamdesk.ticket.dto.TicketResponse;
 import com.example.teamdesk.ticket.dto.UpdateTicketStatusRequest;
 import com.example.teamdesk.ticket.exception.InvalidTicketStatusTransitionException;
 import com.example.teamdesk.ticket.exception.TicketNotFoundException;
+import com.example.teamdesk.ticket.mapper.TicketMapper;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,15 +26,17 @@ public class TicketService {
     );
 
     private final TicketRepository ticketRepository;
+    private final TicketMapper ticketMapper;
 
-    public TicketService(TicketRepository ticketRepository) {
+    public TicketService(TicketRepository ticketRepository, TicketMapper ticketMapper) {
         this.ticketRepository = ticketRepository;
+        this.ticketMapper = ticketMapper;
     }
 
     public List<TicketResponse> getTickets() {
         return ticketRepository.findAll(Sort.by("id"))
                 .stream()
-                .map(this::toResponse)
+                .map(ticketMapper::toResponse)
                 .toList();
     }
 
@@ -45,15 +48,14 @@ public class TicketService {
         );
 
         Ticket savedTicket = ticketRepository.save(ticket);
-
-        return toResponse(savedTicket);
+        return ticketMapper.toResponse(savedTicket);
     }
 
     public TicketResponse getTicketById(Long id) {
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new TicketNotFoundException(id));
 
-        return toResponse(ticket);
+        return ticketMapper.toResponse(ticket);
     }
 
     @Transactional
@@ -65,7 +67,7 @@ public class TicketService {
         TicketStatus requestedStatus = request.status();
 
         if (currentStatus == requestedStatus) {
-            return toResponse(ticket);
+            return ticketMapper.toResponse(ticket);
         }
 
         if (!ALLOWED_TRANSITIONS.get(currentStatus).contains(requestedStatus)) {
@@ -73,16 +75,9 @@ public class TicketService {
         }
         ticket.setStatus(requestedStatus);
 
-        return toResponse(ticket);
+        return ticketMapper.toResponse(ticket);
 
     }
 
-    public TicketResponse toResponse(Ticket ticket) {
-        return new TicketResponse(
-                ticket.getId(),
-                ticket.getTitle(),
-                ticket.getDescription(),
-                ticket.getStatus()
-        );
-    }
 }
+
